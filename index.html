@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#OysterRiverStrong - Support Banner</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f9; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; max-width: 500px; width: 90%; }
+        h1 { color: rgb(50, 97, 186); margin-bottom: 8px; }
+        p { color: #666; margin-bottom: 24px; }
+        canvas { width: 100%; max-width: 400px; height: auto; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background-color: #eee; margin-bottom: 24px; display: block; margin-left: auto; margin-right: auto; border: 4px solid rgb(50, 97, 186); }
+        .controls { display: flex; flex-direction: column; gap: 12px; }
+        #imageInput { display: none; }
+        .btn { padding: 14px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; border: none; font-size: 16px; }
+        .upload-btn { background-color: #2da06e; color: white; }
+        .upload-btn:hover { background-color: #24815a; }
+        .download-btn { background-color: #ccc; color: #777; cursor: not-allowed; }
+        .download-btn:not(:disabled) { background-color: rgb(50, 97, 186); color: white; cursor: pointer; }
+        .download-btn:not(:disabled):hover { background-color: rgb(40, 77, 148); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Support ORCSD Staff</h1>
+        <p>Select a photo to create your #OysterRiverStrong profile picture.</p>
+        <canvas id="canvas"></canvas>
+        <div class="controls">
+            <input type="file" id="imageInput" accept="image/*">
+            <label for="imageInput" class="btn upload-btn">1. Upload Photo</label>
+            <button id="downloadBtn" class="btn download-btn" disabled>2. Download Picture</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const imageInput = document.getElementById('imageInput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const size = 1500;
+        canvas.width = size;
+        canvas.height = size;
+
+        // Draw Placeholder
+        ctx.fillStyle = '#eee';
+        ctx.beginPath();
+        ctx.arc(size/2, size/2, size/2, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#999';
+        ctx.font = 'bold 60px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Photo Preview', size/2, size/2);
+
+        imageInput.addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    ctx.clearRect(0, 0, size, size);
+                    
+                    // 1. Lock everything inside a perfect circle
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(size/2, size/2, size/2, 0, Math.PI*2);
+                    ctx.clip(); 
+                    
+                    // 2. Draw the User Photo
+                    const ratio = Math.max(size / img.width, size / img.height);
+                    const w = img.width * ratio;
+                    const h = img.height * ratio;
+                    ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+
+                    // 3. Draw the solid blue banner across the bottom section
+                    ctx.fillStyle = 'rgb(50, 97, 186)';
+                    ctx.fillRect(0, 1118, size, 382); 
+
+                    // 4. Draw Straight, Horizontal Text
+                    ctx.fillStyle = "white";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+
+                    // Top Line (Moved up to 1215, slight font size reduction for edge clearance)
+                    ctx.font = "bold 80px Arial";
+                    ctx.fillText("I SUPPORT ORCSD STAFF", size/2, 1215);
+                    
+                    // Bottom Line (Moved up to 1340 to maintain spacing)
+                    ctx.font = "bold 65px Arial";
+                    ctx.fillText("#OysterRiverStrong", size/2, 1340);
+
+                    ctx.restore(); // End clipping
+
+                    downloadBtn.disabled = false;
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'OysterRiverStrong-Profile.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    </script>
+</body>
+</html>
